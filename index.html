@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bücher einpacken</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            color: white;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            height: 600px;
+            background: #f5f5f5;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                height: 100vh;
+                max-height: 800px;
+                border-radius: 0;
+            }
+        }
+
+        .shelf {
+            position: absolute;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 700px;
+            height: 250px;
+            background: linear-gradient(180deg, #8B4513 0%, #654321 100%);
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .shelf::before {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 15px;
+            background: #4a2511;
+            border-radius: 0 0 10px 10px;
+        }
+
+        .book {
+            width: 80px;
+            height: 200px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            box-shadow: 3px 3px 10px rgba(0,0,0,0.3);
+            position: relative;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            flex-shrink: 0;
+        }
+
+        .book:hover {
+            transform: translateY(-10px) scale(1.05);
+        }
+
+        .book.packing {
+            animation: packBook 1s ease-in-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes packBook {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-100px) rotate(180deg) scale(0.8); }
+            100% { transform: translateY(300px) rotate(360deg) scale(0.3); opacity: 0; }
+        }
+
+        /* Book Designs */
+        #xenogenesis {
+            background: linear-gradient(135deg, #0a4d2e, #1a6b45, #0a4d2e);
+            border-left: 3px solid #083a22;
+            border-right: 3px solid #083a22;
+            color: #f0e68c;
+        }
+
+        #onyx-storm {
+            background: linear-gradient(135deg, #0d0d1f, #1a1a3e, #2d2d5f, #1a1a3e, #0d0d1f);
+            border-left: 3px solid #000;
+            border-right: 3px solid #000;
+            color: #e8e8ff;
+        }
+
+        #haunting-adeline {
+            background: linear-gradient(135deg, #1a0a1f, #2d1a35, #4d2d5f, #2d1a35, #1a0a1f);
+            border-left: 3px solid #0a0510;
+            border-right: 3px solid #0a0510;
+            color: #ffb3d9;
+        }
+
+        #pinocchio {
+            background: linear-gradient(135deg, #5c3a21, #8b5a3c, #a06840, #8b5a3c, #5c3a21);
+            border-left: 3px solid #3d2615;
+            border-right: 3px solid #3d2615;
+            color: #ffd700;
+        }
+
+        #harry-potter {
+            background: linear-gradient(135deg, #740001, #ae0001, #d00001, #ae0001, #740001);
+            border-left: 3px solid #4a0001;
+            border-right: 3px solid #4a0001;
+            color: #ffd700;
+        }
+
+        .book-title, .book-author {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            text-align: center;
+        }
+
+        .book-title {
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .book-author {
+            font-size: 9px;
+            opacity: 0.9;
+            font-style: italic;
+        }
+
+        .box-container {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 200px;
+        }
+
+        .box {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #d4a574, #b8935c);
+            border: 3px solid #8b6f47;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .box-flap {
+            position: absolute;
+            top: -5px;
+            width: 100%;
+            height: 30px;
+            background: linear-gradient(135deg, #c49563, #a87d4e);
+            border: 3px solid #8b6f47;
+            border-bottom: none;
+            border-radius: 10px 10px 0 0;
+            transform-origin: bottom;
+            transition: transform 0.5s ease;
+        }
+
+        .box-flap.closed {
+            animation: closeFlap 0.5s ease forwards;
+        }
+
+        @keyframes closeFlap {
+            from { transform: rotateX(0deg); }
+            to { transform: rotateX(-90deg); }
+        }
+
+        .tape {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 0;
+            background: rgba(255, 220, 100, 0.7);
+            border: 1px solid #d4a000;
+            opacity: 0;
+        }
+
+        .tape.visible {
+            height: 40px;
+            opacity: 1;
+            animation: applyTape 0.5s ease;
+        }
+
+        @keyframes applyTape {
+            from { transform: translateX(-50%) scale(0); }
+            to { transform: translateX(-50%) scale(1); }
+        }
+
+        .message {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            text-align: center;
+        }
+
+        .message.show {
+            opacity: 1;
+        }
+
+        /* Final Image */
+        #finalImage {
+            display: none;
+            width: 250px;
+            margin-top: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="message" id="message">Klicke auf die Bücher, um sie einzupacken!</div>
+        
+        <div class="shelf">
+            <div class="book" id="xenogenesis">
+                <div class="book-title">XENOGENESIS</div>
+                <div class="book-author">Octavia Butler</div>
+            </div>
+            <div class="book" id="onyx-storm">
+                <div class="book-title">ONYX STORM</div>
+                <div class="book-author">Rebecca Yarros</div>
+            </div>
+            <div class="book" id="haunting-adeline">
+                <div class="book-title">HAUNTING ADELINE</div>
+                <div class="book-author">H.D. Carlton</div>
+            </div>
+            <div class="book" id="pinocchio">
+                <div class="book-title">PINOCCHIO</div>
+                <div class="book-author">Carlo Collodi</div>
+            </div>
+            <div class="book" id="harry-potter">
+                <div class="book-title">HARRY POTTER</div>
+                <div class="book-author">J.K. Rowling</div>
+            </div>
+        </div>
+
+        <div class="box-container">
+            <div class="box">
+                <div class="box-flap" id="boxFlap"></div>
+                <div class="tape" id="tape"></div>
+            </div>
+        </div>
+
+        <!-- 🎉 Das Bild, das erscheint wenn alles fertig ist -->
+        <img id="finalImage" 
+             src="https://pbs.twimg.com/media/EVsW51fXYAIutCu?format=jpg&name=medium" 
+             alt="Alle Bücher eingepackt!">
+
+    </div>
+
+    <script>
+        const books = document.querySelectorAll('.book');
+        const boxFlap = document.getElementById('boxFlap');
+        const tape = document.getElementById('tape');
+        const message = document.getElementById('message');
+        const finalImage = document.getElementById('finalImage');
+
+        let packedBooks = 0;
+        const totalBooks = books.length;
+
+        message.classList.add('show');
+        setTimeout(() => message.classList.remove('show'), 3000);
+
+        books.forEach(book => {
+            book.addEventListener('click', function() {
+                if (this.classList.contains('packing')) return;
+                
+                this.classList.add('packing');
+                packedBooks++;
+
+                setTimeout(() => {
+                    this.style.display = 'none';
+                    
+                    if (packedBooks === totalBooks) {
+                        setTimeout(() => {
+                            boxFlap.classList.add('closed');
+                            setTimeout(() => {
+                                tape.classList.add('visible');
+                                message.textContent = '🎉 Alle Bücher sind eingepackt!';
+                                message.classList.add('show');
+
+                                // ➤ Bild anzeigen
+                                finalImage.style.display = 'block';
+
+                            }, 500);
+                        }, 300);
+                    }
+                }, 1000);
+            });
+        });
+    </script>
+</body>
+</html>
